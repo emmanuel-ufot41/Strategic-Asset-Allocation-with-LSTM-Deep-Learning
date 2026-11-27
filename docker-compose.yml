@@ -1,0 +1,13 @@
+services:
+  api:
+    build: .
+    ports: ["8000:8000"]
+    environment: [API_KEY=${API_KEY:-change-me}]
+    volumes: ["./data:/app/data", "./artifacts:/app/artifacts"]   # shared so refreshes are visible
+  dashboard:
+    build: .
+    command: streamlit run app.py --server.port 8501 --server.address 0.0.0.0
+    ports: ["8501:8501"]
+    environment: [API_URL=http://api:8000]
+    volumes: ["./data:/app/data", "./artifacts:/app/artifacts"]
+    depends_on: [api]
